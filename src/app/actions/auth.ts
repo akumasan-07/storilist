@@ -19,6 +19,7 @@ export interface AuthActionState {
     username?: string[];
     email?: string[];
     password?: string[];
+    agreePrivacy?: string[];
     general?: string[];
   };
   values?: {
@@ -72,10 +73,18 @@ export async function signup(
   const username = String(formData.get("username") || "");
   const email = String(formData.get("email") || "");
   const password = String(formData.get("password") || "");
+  const agreePrivacy =
+    formData.get("agreePrivacy") === "on" ||
+    formData.get("agreePrivacy") === "true";
   const nextParam = formData.get("next") ? String(formData.get("next")) : undefined;
   const targetPath = sanitizeRedirectPath(nextParam);
 
-  const validation = signupSchema.safeParse({ username, email, password });
+  const validation = signupSchema.safeParse({
+    username,
+    email,
+    password,
+    agreePrivacy,
+  });
   if (!validation.success) {
     return {
       errors: validation.error.flatten().fieldErrors,

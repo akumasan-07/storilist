@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Heart, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, Heart, ShieldCheck, Lock } from "lucide-react";
 import Container from "@/components/Container";
 
 export const metadata: Metadata = {
@@ -11,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+
   return (
     <div className="py-8 sm:py-16">
       <Container>
@@ -131,6 +133,36 @@ export default function AboutPage() {
               </div>
             </div>
 
+            {/* Open Library Attribution Card */}
+            <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border-subtle pb-5">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-bold text-foreground">
+                    Open Library
+                  </span>
+                  <span className="text-xs font-semibold text-subtle-foreground">
+                    Novels Metadata &amp; Book Covers
+                  </span>
+                </div>
+
+                <a
+                  href="https://openlibrary.org"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                >
+                  <span>Visit openlibrary.org</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="space-y-3 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                <p>
+                  Book and novel information, authors, page counts, and cover images are provided through the Open Library and Internet Archive APIs. StoriList is a non-commercial, personal project and is not affiliated with or endorsed by Open Library or the Internet Archive.
+                </p>
+              </div>
+            </div>
+
             {/* Data integrity card */}
             <div className="rounded-3xl border border-border bg-card p-6 shadow-xs">
               <div className="flex items-start gap-3.5">
@@ -143,6 +175,35 @@ export default function AboutPage() {
                     All titles, cover art, and related media metadata remain the property of their respective
                     creators, copyright holders, and source databases.
                   </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Privacy & Support Card */}
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-xs">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Lock className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-sm font-bold text-foreground">Privacy &amp; Support</h3>
+                  <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                    StoriList operates with zero advertisements and never sells your data. To learn how we protect your personal information, read our{" "}
+                    <Link href="/privacy" className="font-semibold text-primary underline hover:text-primary-hover">
+                      Privacy Policy
+                    </Link>.
+                  </p>
+                  {contactEmail && (
+                    <p className="text-xs sm:text-sm text-muted-foreground pt-1">
+                      Need help or found a problem?{" "}
+                      <a
+                        href={`mailto:${contactEmail}`}
+                        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                      >
+                        <span>Contact / report a problem</span>
+                      </a>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

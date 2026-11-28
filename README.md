@@ -36,8 +36,8 @@ Tracking apps usually cover one medium. StoriList keeps anime, comics, movies, s
 - **Unified library:** five media categories, four statuses (Planned, In Progress, Completed, Dropped), progress steppers, 1-10 ratings and notes.
 - **Accounts:** email and password sign-up with unique usernames, password reset, protected routes and cookie-based sessions.
 - **Database-backed:** library data lives in PostgreSQL with Row-Level Security. The UI updates optimistically and rolls back with a message if a save fails.
-- **Discover:** search and filter across All formats, Anime, Comics, Movies, and Series by format and genre. Live data from TMDB and MyAnimeList. Filters live in the URL, so views can be bookmarked and shared.
-- **Live titles & tracking:** any TMDB or MyAnimeList title opens as a full title page and can be tracked. The server saves a title to the catalogue only when a user tracks it.
+- **Discover:** search and filter across All formats, Anime, Comics, Movies, Series, and Novels by format and genre. Live data from TMDB, MyAnimeList, and Open Library. Filters live in the URL, so views can be bookmarked and shared.
+- **Live titles & tracking:** any TMDB, MyAnimeList, or Open Library title opens as a full title page and can be tracked. The server saves a title to the catalogue only when a user tracks it.
 - **Title pages:** server-rendered with per-title metadata, related titles, loading skeletons and proper 404 and error pages.
 - **Polish:** responsive layout, light and dark themes, accessible dialogs and menus, and a social share preview image.
 
@@ -50,7 +50,7 @@ Tracking apps usually cover one medium. StoriList keeps anime, comics, movies, s
 | Database and auth | Supabase (PostgreSQL, Auth, Row-Level Security) via `@supabase/ssr` |
 | Validation | Zod |
 | Styling | Tailwind CSS v4, lucide-react |
-| Data sources | TMDB API, MyAnimeList API (more in the roadmap) |
+| Data sources | TMDB API, MyAnimeList API, Open Library API |
 | Hosting | Vercel |
 
 ## How It Works
@@ -69,6 +69,7 @@ Tracking apps usually cover one medium. StoriList keeps anime, comics, movies, s
 - A free [Supabase](https://supabase.com/) project
 - A [TMDB](https://www.themoviedb.org/) API read access token
 - A [MyAnimeList](https://myanimelist.net/apiconfig) API Client ID
+- A contact email for the [Open Library](https://openlibrary.org/developers/api) API User-Agent header
 
 ### Setup
 
@@ -93,9 +94,11 @@ Tracking apps usually cover one medium. StoriList keeps anime, comics, movies, s
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | No |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable (anon) key | No |
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL, used in auth emails (set it in production) | No |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional public contact email for privacy inquiries and user support | No |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key, server-only, used to save provider titles | **Yes** |
 | `TMDB_READ_ACCESS_TOKEN` | TMDB v4 read access token, server-only | **Yes** |
 | `MAL_CLIENT_ID` | MyAnimeList API Client ID, server-only | **Yes** |
+| `OPEN_LIBRARY_CONTACT_EMAIL` | Contact email sent in Open Library User-Agent header, server-only (must also be set in Vercel) | **Yes** |
 
 Never commit `.env.local`, and never prefix secrets with `NEXT_PUBLIC_`.
 
@@ -119,9 +122,9 @@ Deploy on [Vercel](https://vercel.com/) and add the same environment variables, 
 - [x] TMDB title pages and tracking (movies and series)
 - [x] Discover powered by live TMDB data (popular titles and search)
 - [x] MyAnimeList integration (anime, manga and manhwa)
-- [ ] Open Library integration (novels)
+- [x] Open Library integration (novels)
 - [ ] Stats and activity timeline
 
-## Credits
+## Credits & Legal
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. Anime and manga information is provided via the MyAnimeList API. StoriList is an unofficial, non-commercial personal project and is not affiliated with or endorsed by MyAnimeList. Novel data will come from Open Library. Attribution for each source is on the app's About page.
+This product uses the TMDB API but is not endorsed or certified by TMDB. Anime and manga information is provided via the MyAnimeList API. StoriList is an unofficial, non-commercial personal project with no advertisements or monetization, and is not affiliated with or endorsed by MyAnimeList. Novel data is provided by Open Library and the Internet Archive. Attribution for each source is on the app's [About](https://storilist.vercel.app/about) page. For data handling practices, see the [Privacy Policy](https://storilist.vercel.app/privacy).

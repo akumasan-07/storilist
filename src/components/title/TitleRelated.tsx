@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { MediaItem } from "@/types/media";
-import { formatYear } from "@/lib/media";
+import { formatYear, formatRating } from "@/lib/media";
 
 interface TitleRelatedProps {
   media: MediaItem;
@@ -82,7 +82,7 @@ export default function TitleRelated({ media, relatedMedia }: TitleRelatedProps)
             <div className="mt-2 flex items-center justify-between border-t border-border-subtle pt-2 text-[11px]">
               <div className="flex items-center gap-1 font-bold text-foreground">
                 <Star className="h-3 w-3 fill-rating text-rating" aria-hidden="true" />
-                <span>{rel.rating > 0 ? rel.rating.toFixed(1) : "—"}</span>
+                <span>{formatRating(rel)}</span>
               </div>
               <span className="text-[10px] text-subtle-foreground">{rel.format}</span>
             </div>

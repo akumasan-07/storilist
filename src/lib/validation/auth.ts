@@ -34,6 +34,11 @@ export const signupSchema = z.object({
     .refine((val) => encoder.encode(val).length <= 72, {
       message: "Password cannot exceed 72 bytes",
     }),
+  agreePrivacy: z
+    .boolean()
+    .refine((val) => val === true, {
+      message: "You must agree to the Privacy Policy to create an account",
+    }),
 });
 
 export type SignupInput = z.infer<typeof signupSchema>;

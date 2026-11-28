@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
         hostname: "api-cdn.myanimelist.net",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "covers.openlibrary.org",
+        pathname: "/**",
+      },
     ],
   },
 };

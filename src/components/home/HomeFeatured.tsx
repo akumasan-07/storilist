@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Star, ArrowRight } from "lucide-react";
 import Container from "@/components/Container";
 import { fetchHomeFeaturedTitles } from "@/lib/providers";
-import { getCategoryMeta, formatYear } from "@/lib/media";
+import { getCategoryMeta, formatYear, formatRating } from "@/lib/media";
 
 export default async function HomeFeatured() {
   let items = [];
@@ -35,7 +35,7 @@ export default async function HomeFeatured() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-4">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const categoryMeta = getCategoryMeta(item.category);
             const yearStr = formatYear(item);
 
@@ -57,6 +57,7 @@ export default async function HomeFeatured() {
                           fill
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                           className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          loading={index < 4 ? "eager" : undefined}
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-muted/80 p-2 text-center">
@@ -117,7 +118,7 @@ export default async function HomeFeatured() {
                   <div className="flex items-center gap-1">
                     <Star className="h-3.5 w-3.5 fill-rating text-rating" aria-hidden="true" />
                     <span className="font-bold text-foreground">
-                      {item.rating > 0 ? item.rating.toFixed(1) : "—"}
+                      {formatRating(item)}
                     </span>
                   </div>
                   <Link

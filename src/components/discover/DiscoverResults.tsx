@@ -1,7 +1,6 @@
 import { AlertCircle } from "lucide-react";
 import { fetchDiscoverCatalogue } from "@/lib/providers";
 import type { DiscoverSortOption } from "@/lib/discover";
-import DiscoverComingSoon from "./DiscoverComingSoon";
 import DiscoverErrorState from "./DiscoverErrorState";
 import DiscoverEmptyState from "./DiscoverEmptyState";
 import DiscoverGrid from "./DiscoverGrid";
@@ -19,11 +18,6 @@ export default async function DiscoverResults({
 }: {
   params: ParsedDiscoverParams;
 }) {
-  // Coming soon state now applies to Novels only
-  if (params.category === "novels") {
-    return <DiscoverComingSoon category="novels" />;
-  }
-
   const result = await fetchDiscoverCatalogue({
     q: params.q,
     category: params.category,

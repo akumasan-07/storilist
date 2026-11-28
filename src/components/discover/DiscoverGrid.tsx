@@ -70,13 +70,14 @@ export default function DiscoverGrid({
     <div className="mt-8 space-y-8">
       {/* Cards Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <DiscoverCard
             key={item.id}
             item={item}
             isTracked={trackedIds.has(item.id)}
             onToggleTrack={handleToggleTrack}
             onSelectGenre={handleSelectGenre}
+            eager={index < 4}
           />
         ))}
       </div>
@@ -90,7 +91,7 @@ export default function DiscoverGrid({
           </span>
           {totalResults > 0 && (
             <span className="ml-1.5 hidden sm:inline text-subtle-foreground">
-              ({totalResults.toLocaleString()} total titles)
+              ({totalResults.toLocaleString("en-US")} total titles)
             </span>
           )}
         </div>

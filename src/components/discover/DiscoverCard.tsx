@@ -2,13 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star, BookmarkPlus, Check } from "lucide-react";
 import { MediaItem } from "@/types/media";
-import { getCategoryMeta, formatYear } from "@/lib/media";
+import { getCategoryMeta, formatYear, formatRating } from "@/lib/media";
 
 interface DiscoverCardProps {
   item: MediaItem;
   isTracked: boolean;
   onToggleTrack: (item: MediaItem) => void;
   onSelectGenre: (genre: string) => void;
+  eager?: boolean;
 }
 
 export default function DiscoverCard({
@@ -16,6 +17,7 @@ export default function DiscoverCard({
   isTracked,
   onToggleTrack,
   onSelectGenre,
+  eager = false,
 }: DiscoverCardProps) {
   const categoryStyle = getCategoryMeta(item.category);
 
@@ -36,6 +38,7 @@ export default function DiscoverCard({
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
+                loading={eager ? "eager" : undefined}
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-muted/80 p-2 text-center">
@@ -114,7 +117,7 @@ export default function DiscoverCard({
         <div className="flex items-center gap-1 shrink-0">
           <Star className="h-3.5 w-3.5 fill-rating text-rating" aria-hidden="true" />
           <span className="font-bold text-foreground text-xs">
-            {item.rating > 0 ? item.rating.toFixed(1) : "—"}
+            {formatRating(item)}
           </span>
         </div>
 

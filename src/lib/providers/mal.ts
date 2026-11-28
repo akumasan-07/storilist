@@ -161,7 +161,7 @@ export function mapMalAnimeToItem(data: MalAnimeDetail): MediaItem | null {
   const studio = data.studios?.[0]?.name || "";
   const rating =
     typeof data.mean === "number" && data.mean > 0
-      ? Math.round(data.mean * 10) / 10
+      ? data.mean
       : 0;
 
   const genres = (data.genres || [])
@@ -275,7 +275,7 @@ export function mapMalMangaToItem(data: MalMangaDetail): MediaItem | null {
 
   const rating =
     typeof data.mean === "number" && data.mean > 0
-      ? Math.round(data.mean * 10) / 10
+      ? data.mean
       : 0;
 
   const genres = (data.genres || [])
@@ -494,7 +494,7 @@ export function mapMalListItemToMedia(
 
   const rating =
     typeof node.mean === "number" && node.mean > 0
-      ? Math.round(node.mean * 10) / 10
+      ? node.mean
       : 0;
 
   const genres = (node.genres || [])

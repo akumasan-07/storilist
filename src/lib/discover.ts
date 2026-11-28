@@ -30,11 +30,35 @@ export const DISCOVER_GENRES = [
 export type DiscoverGenre = (typeof DISCOVER_GENRES)[number];
 
 export const MAL_UNSUPPORTED_GENRES = new Set(["Animation", "Documentary", "Western"]);
+export const NOVEL_UNSUPPORTED_GENRES = new Set(["Animation", "Documentary"]);
+
+/**
+ * Maps app genre names to Open Library subject filter terms.
+ */
+export const OPEN_LIBRARY_GENRE_SUBJECT_MAP: Record<string, string> = {
+  Action: "action",
+  Adventure: "adventure",
+  Comedy: "humor",
+  Crime: "crime",
+  Drama: "drama",
+  Family: "family",
+  Fantasy: "fantasy",
+  Horror: "horror",
+  Mystery: "mystery",
+  Romance: "romance",
+  "Sci-Fi": "science_fiction",
+  Thriller: "thriller",
+  War: "war",
+  Western: "western",
+};
 
 export function getAllowedGenresForCategory(category: string): readonly DiscoverGenre[] {
   const cat = category.toLowerCase();
   if (cat === "anime" || cat === "comics") {
     return DISCOVER_GENRES.filter((g) => !MAL_UNSUPPORTED_GENRES.has(g));
+  }
+  if (cat === "novels") {
+    return DISCOVER_GENRES.filter((g) => !NOVEL_UNSUPPORTED_GENRES.has(g));
   }
   return DISCOVER_GENRES;
 }
@@ -82,7 +106,7 @@ export const CATEGORY_SORT_OPTIONS: Record<string, readonly DiscoverSortOptionIt
   comics: POPULAR_AND_RATING_SORTS,
   movies: DISCOVER_SORT_OPTIONS,
   series: DISCOVER_SORT_OPTIONS,
-  novels: POPULAR_AND_RATING_SORTS,
+  novels: DISCOVER_SORT_OPTIONS,
 };
 
 export function getAllowedSortOptions(category: string): readonly DiscoverSortOptionItem[] {

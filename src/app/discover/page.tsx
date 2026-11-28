@@ -127,7 +127,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
             Discover Stories
           </h1>
           <p className="mt-2 text-sm sm:text-base text-muted-foreground">
-            Explore live highlights across cinema, television, anime, and comics, with novels on the horizon.
+            Explore live highlights across cinema, television, anime, comics, and novels.
           </p>
         </div>
 

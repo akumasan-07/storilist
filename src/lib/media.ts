@@ -61,3 +61,18 @@ export function formatYear(media: {
   }
   return `${media.startYear}–${media.endYear}`;
 }
+
+/**
+ * Formats a media rating for display.
+ * For MyAnimeList items, displays the exact score provided by the API (e.g. 8.71).
+ * For other providers (TMDB, Open Library), preserves the 1-decimal format.
+ */
+export function formatRating(media: { rating: number; source?: string | null; id?: string }): string {
+  if (!media.rating || media.rating <= 0) {
+    return "—";
+  }
+  if (media.source === "mal" || media.id?.startsWith("mal-")) {
+    return String(media.rating);
+  }
+  return media.rating.toFixed(1);
+}

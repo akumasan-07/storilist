@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star, SlidersHorizontal } from "lucide-react";
 import { LibraryItem, LibraryStatus } from "@/types/library";
-import { getCategoryMeta, formatYear } from "@/lib/media";
+import { getCategoryMeta, formatYear, formatRating } from "@/lib/media";
 import { getProgressPercent } from "@/lib/library";
 
 const STATUS_BADGE_STYLES: Record<LibraryStatus, string> = {
@@ -158,7 +158,7 @@ export default function LibraryCard({ item, onOpenLogModal }: LibraryCardProps) 
             aria-hidden="true"
           />
           <span className="font-bold text-foreground text-xs">
-            {item.userRating ? item.userRating.toFixed(1) : item.media.rating.toFixed(1)}
+            {item.userRating ? item.userRating.toFixed(1) : formatRating(item.media)}
           </span>
           {item.userRating && (
             <span className="hidden sm:inline text-[10px] text-subtle-foreground font-normal">

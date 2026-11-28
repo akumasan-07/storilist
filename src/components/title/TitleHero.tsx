@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { MediaItem } from "@/types/media";
 import { MediaCategory } from "@/types/library";
-import { getCategoryMeta, formatYear } from "@/lib/media";
+import { getCategoryMeta, formatYear, formatRating } from "@/lib/media";
 
 const CATEGORY_ICONS: Record<MediaCategory, typeof Sparkles> = {
   Anime: Sparkles,
@@ -115,7 +115,7 @@ export default function TitleHero({ media, trackingSlot }: TitleHeroProps) {
               <div className="flex items-center gap-1.5 shrink-0">
                 <Star className="h-4 w-4 fill-rating text-rating" aria-hidden="true" />
                 <span className="font-bold text-foreground text-sm">
-                  {media.rating > 0 ? media.rating.toFixed(1) : "Unrated"}
+                  {media.rating > 0 ? formatRating(media) : "Unrated"}
                 </span>
                 <span className="text-subtle-foreground hidden sm:inline">(Community score)</span>
               </div>

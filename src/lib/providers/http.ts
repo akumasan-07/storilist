@@ -55,6 +55,20 @@ export class MalUnavailableError extends ProviderUnavailableError {
   }
 }
 
+export class OpenLibraryNotFoundError extends ProviderNotFoundError {
+  constructor(message: string = "Title not found") {
+    super(message);
+    this.name = "OpenLibraryNotFoundError";
+  }
+}
+
+export class OpenLibraryUnavailableError extends ProviderUnavailableError {
+  constructor(message: string = "Open Library is currently unavailable", cause?: unknown) {
+    super(message, "Open Library", cause);
+    this.name = "OpenLibraryUnavailableError";
+  }
+}
+
 const MAX_RETRIES = 2; // Up to 2 retries (total 3 attempts)
 const DEFAULT_BACKOFFS = [300, 800]; // ms backoff for retry 1 and retry 2
 const PER_ATTEMPT_TIMEOUT_MS = 8000; // ~8s per-attempt timeout

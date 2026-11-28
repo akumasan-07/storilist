@@ -158,6 +158,35 @@ export default function SignupForm({ next }: SignupFormProps) {
             )}
           </div>
 
+          <div className="pt-1">
+            <div className="flex items-start gap-2.5">
+              <input
+                id="agreePrivacy"
+                name="agreePrivacy"
+                type="checkbox"
+                required
+                aria-describedby={state.errors?.agreePrivacy ? "agreePrivacy-error" : undefined}
+                aria-invalid={Boolean(state.errors?.agreePrivacy)}
+                className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary/20 accent-primary cursor-pointer shrink-0"
+              />
+              <label htmlFor="agreePrivacy" className="text-xs text-muted-foreground leading-normal cursor-pointer">
+                I agree to the{" "}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  className="font-medium text-foreground underline hover:text-primary transition-colors"
+                >
+                  Privacy Policy
+                </Link>
+              </label>
+            </div>
+            {state.errors?.agreePrivacy && (
+              <p id="agreePrivacy-error" className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+                {state.errors.agreePrivacy[0]}
+              </p>
+            )}
+          </div>
+
           <button
             type="submit"
             disabled={isPending}
