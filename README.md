@@ -1,24 +1,14 @@
-<h1 align="center">StoriList</h1>
+# StoriList
 
-<p align="center">
-  One personal library for everything you watch and read: <strong>anime</strong>, <strong>comics</strong>, <strong>movies</strong>, <strong>series</strong> and <strong>novels</strong>.
-</p>
+A unified personal media tracker for anime, comics, movies, series, and novels.
 
-<p align="center">
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs" />
-  <img alt="React" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" />
-  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?logo=supabase&logoColor=white" />
-  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white" />
-</p>
+[Live Demo](https://storilist.vercel.app/)
 
-<p align="center">
-  <a href="https://storilist.vercel.app/"><strong>Live demo</strong></a>
-</p>
+## Overview
+
+StoriList consolidates anime, comics, movies, series, and novels into a single tracking interface with format-specific progress metrics, personal ratings, and notes. The application is built for media enthusiasts who consume stories across different mediums and want to avoid maintaining separate single-purpose tracking apps. StoriList is an open-source, non-commercial personal portfolio project.
 
 <!--
-Screenshots: add images to docs/screenshots/ and uncomment.
-
 ## Screenshots
 
 | Discover | Library |
@@ -26,105 +16,163 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 | ![Discover](docs/screenshots/discover.png) | ![Library](docs/screenshots/library.png) |
 -->
 
-## Why StoriList
-
-Tracking apps usually cover one medium. StoriList keeps anime, comics, movies, series and novels in a single library, each with progress that fits the format (episodes, chapters, volumes or minutes), plus a status, a 1-10 rating and personal notes.
-
-
 ## Features
 
-- **Unified library:** five media categories, four statuses (Planned, In Progress, Completed, Dropped), progress steppers, 1-10 ratings and notes.
-- **Accounts:** email and password sign-up with unique usernames, password reset, protected routes and cookie-based sessions.
-- **Database-backed:** library data lives in PostgreSQL with Row-Level Security. The UI updates optimistically and rolls back with a message if a save fails.
-- **Discover:** search and filter across All formats, Anime, Comics, Movies, Series, and Novels by format and genre. Live data from TMDB, MyAnimeList, and Open Library. Filters live in the URL, so views can be bookmarked and shared.
-- **Live titles & tracking:** any TMDB, MyAnimeList, or Open Library title opens as a full title page and can be tracked. The server saves a title to the catalogue only when a user tracks it.
-- **Title pages:** server-rendered with per-title metadata, related titles, loading skeletons and proper 404 and error pages.
-- **Polish:** responsive layout, light and dark themes, accessible dialogs and menus, and a social share preview image.
+- **Library and tracking:** Supports five media categories (Anime, Comics, Movies, Series, Novels) with format-specific progress tracking (episodes, chapters or volumes, runtime minutes, and pages). Users can organize items into four statuses (Planned, In Progress, Completed, Dropped), assign 1–10 personal ratings, and record notes up to 2,000 characters. Library modifications update optimistically in the user interface with automatic rollback if a server operation fails.
+- **Discover:** Live catalogue discovery powered by The Movie Database (TMDB) for movies and series, MyAnimeList (MAL) for anime and comics, and Open Library for novels. Category, genre, and sorting filters synchronize directly with URL search parameters for bookmarkable and shareable views. The All tab interleaves results across active sources and renders non-blocking status notices if an upstream provider is degraded. MyAnimeList queries enforce family-friendly filtering by dropping content that is not rated white.
+- **Title pages:** Dedicated server-rendered pages for every catalogue title with synopsis details, creators, studio or author information, community ratings, and related title recommendations. Title pages feature loading skeleton states, graceful error boundaries for provider outages, and strict 404 handling for unrecognized media identifiers.
+- **Accounts and security:** Email and password authentication with unique username verification, secure password reset, protected route handling, and cookie-based sessions. Database access is governed by PostgreSQL Row-Level Security (RLS) policies ensuring users can only read and write their own library entries.
+- **Polish:** Fully responsive layout across mobile and desktop displays, dark and light theme toggles, accessible dialogs and dropdown menus, dynamic social share preview cards, and dedicated in-app Privacy Policy and Attribution pages.
 
 ## Tech Stack
 
 | Area | Technology |
 | --- | --- |
 | Framework | Next.js 16 (App Router), React 19 |
-| Language | TypeScript |
-| Database and auth | Supabase (PostgreSQL, Auth, Row-Level Security) via `@supabase/ssr` |
+| Language | TypeScript 5 |
+| Database & Auth | Supabase (PostgreSQL, Supabase Auth, Row-Level Security) via `@supabase/ssr` |
 | Validation | Zod |
-| Styling | Tailwind CSS v4, lucide-react |
-| Data sources | TMDB API, MyAnimeList API, Open Library API |
+| Styling & Icons | Tailwind CSS v4, Lucide React |
+| Data Sources | The Movie Database (TMDB) API, MyAnimeList API, Open Library API |
 | Hosting | Vercel |
 
 ## How It Works
 
-- **Data model:** `media` holds the catalogue, `library_entries` holds one row per user per title, and `profiles` extends `auth.users`. Entries store only user data (status, progress, rating, notes) and are joined with `media` for display.
-- **Security:** Row-Level Security limits every user to their own entries. The catalogue is read-only to clients, and only server code can write to it, using a service-role key that never reaches the browser.
-- **Writes:** all changes go through Server Actions. Input is validated with Zod, the user comes from the verified session (never from the client), and library rules such as status normalization run on the server.
-- **External titles:** the client sends only a title ID such as `tmdb-movie-27205`. The server validates it, fetches the data from the provider, saves it, and then creates the user's entry. The client never supplies catalogue data.
-- **Caching:** provider requests use Next.js fetch revalidation, and saved titles are refreshed in the background once they're older than 30 days.
+- **Data model:** PostgreSQL stores data across three core tables. `public.media` contains catalogue records with provider source, external identifier, genres, and metadata. `public.library_entries` holds user tracking state (`status`, `current_progress`, `user_rating`, `notes`, `added_at`, `last_updated`) referencing `media(id)` with cascade deletion. `public.profiles` extends `auth.users` with unique usernames.
+- **Provider integration layer:** Server-only provider modules (`src/lib/providers/`) isolate external API communication from client components. A centralized HTTP client (`src/lib/providers/http.ts`) handles request timeouts, exponential backoff retries on transient errors (HTTP 429, 503), rate-limit header parsing, and provider error classification. Media identifiers adhere to strict regular expression patterns (`tmdb-movie-<id>`, `tmdb-tv-<id>`, `mal-anime-<id>`, `mal-manga-<id>`, `ol-novel-<id>`).
+- **Catalogue synchronization:** Client requests transmit only validated media identifiers. When an external title is tracked, the server fetches authoritative metadata directly from the provider and writes the record to `public.media` using a server-side Supabase service-role client. Titles in the database older than 30 days are scheduled for background re-validation via Next.js `after()` during title page visits.
+- **Server actions and validation:** Library mutations execute via Next.js Server Actions with server-side Zod schema validation. The user identifier is extracted strictly from the verified session, preventing unauthorized writes.
+- **Row-Level Security:** PostgreSQL RLS policies enforce access control on `library_entries` so authenticated users can only select, insert, update, or delete their own rows. Catalogue writes require service-role privileges.
+- **Streaming Discover:** Discover is structured as an async React Server Component. Validated URL parameters drive data fetching wrapped inside React `<Suspense>` boundaries with skeleton placeholders.
+- **Optimistic client state:** A client-side React Context (`LibraryContext`) manages library state. User actions apply immediate optimistic updates to the UI, reverting cleanly if the backing server action returns an error.
+
+```mermaid
+flowchart TD
+    Client["Client Browser<br/>(React 19 / Context)"]
+    ServerAction["Next.js Server Actions<br/>(Session Verification & Zod)"]
+    Providers["External Providers<br/>(TMDB / MAL / Open Library)"]
+    DB["Supabase PostgreSQL<br/>(RLS & Service Role)"]
+
+    Client -->|"Optimistic update & action call"| ServerAction
+    ServerAction -->|"Fetch metadata if untracked"| Providers
+    ServerAction -->|"Upsert catalogue via service-role"| DB
+    ServerAction -->|"Upsert library entry (User RLS)"| DB
+    ServerAction -.->|"Success or rollback on error"| Client
+```
+
+## Data Sources & Credits
+
+- **The Movie Database (TMDB):** This product uses the TMDB API but is not endorsed or certified by TMDB. Movie and series information, posters, release dates, runtime minutes, and credit details are provided through the TMDB REST API.
+- **MyAnimeList:** Anime and manga information is provided via the MyAnimeList API. StoriList is an unofficial, non-commercial personal project and is not affiliated with or endorsed by MyAnimeList.
+- **Open Library:** Book and novel information, authors, page counts, and cover images are provided through the Open Library and Internet Archive APIs. StoriList is a non-commercial, personal project and is not affiliated with or endorsed by Open Library or the Internet Archive.
+
+For detailed third-party attribution and fair-use information, visit the in-app [About](https://storilist.vercel.app/about) page. For data handling practices, visit the in-app [Privacy Policy](https://storilist.vercel.app/privacy) page.
 
 ## Getting Started
 
 ### Prerequisites
 
 - Node.js 20.9 or later
+- npm
 - A free [Supabase](https://supabase.com/) project
-- A [TMDB](https://www.themoviedb.org/) API read access token
-- A [MyAnimeList](https://myanimelist.net/apiconfig) API Client ID
-- A contact email for the [Open Library](https://openlibrary.org/developers/api) API User-Agent header
+- Personal API credentials from upstream providers (users must supply their own credentials):
+  - A [TMDB](https://www.themoviedb.org/) account and API Read Access Token
+  - A [MyAnimeList](https://myanimelist.net/apiconfig) account and API Client ID
+  - A valid contact email address for Open Library API requests
 
-### Setup
+### Installation
 
-1. Clone the repo and install dependencies:
+1. Clone the repository:
    ```bash
    git clone https://github.com/akumasan-07/storilist.git
    cd storilist
+   ```
+
+2. Install dependencies:
+   ```bash
    npm install
    ```
-2. In the Supabase SQL Editor, run every file in `supabase/migrations/` in order (see [supabase/README.md](supabase/README.md)).
-3. In Supabase, open **Authentication → URL Configuration**. Set the Site URL to `http://localhost:3000` and add `http://localhost:3000/**` to the Redirect URLs.
-4. Copy `.env.example` to `.env.local` and fill in the values below.
-5. Start the dev server and open [http://localhost:3000](http://localhost:3000):
+
+3. Set up environment variables:
+   Copy `.env.example` to `.env.local` and configure the values listed below:
    ```bash
-   npm run dev
+   cp .env.example .env.local
    ```
 
 ### Environment Variables
 
-| Variable | Description | Secret |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | No |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable (anon) key | No |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL, used in auth emails (set it in production) | No |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional public contact email for privacy inquiries and user support | No |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key, server-only, used to save provider titles | **Yes** |
-| `TMDB_READ_ACCESS_TOKEN` | TMDB v4 read access token, server-only | **Yes** |
-| `MAL_CLIENT_ID` | MyAnimeList API Client ID, server-only | **Yes** |
-| `OPEN_LIBRARY_CONTACT_EMAIL` | Contact email sent in Open Library User-Agent header, server-only (must also be set in Vercel) | **Yes** |
+| Variable | Required | Secret | Description | Where to Obtain |
+| --- | --- | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | No | Supabase project URL | Supabase Dashboard > Project Settings > API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | No | Supabase anonymous public API key | Supabase Dashboard > Project Settings > API |
+| `NEXT_PUBLIC_SITE_URL` | No | No | Canonical origin for auth redirects (default: `http://localhost:3000`) | Production hosting URL |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | No | No | Public contact email shown on `/privacy`, `/about`, and footer | App administrator email |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | **Yes** | Supabase service-role secret key for backend catalogue upserts | Supabase Dashboard > Project Settings > API |
+| `TMDB_READ_ACCESS_TOKEN` | Yes | **Yes** | TMDB API v4 Read Access Token | TMDB Account Settings > API |
+| `MAL_CLIENT_ID` | Yes | **Yes** | MyAnimeList API Client ID | MyAnimeList API Panel (`myanimelist.net/apiconfig`) |
+| `OPEN_LIBRARY_CONTACT_EMAIL` | Yes | **Yes** | Contact email sent in Open Library `User-Agent` header | Developer email address |
 
-Never commit `.env.local`, and never prefix secrets with `NEXT_PUBLIC_`.
+Never commit `.env.local` or expose server-side secret keys to client components.
 
-### Scripts
+### Database Setup
 
-| Command | Description |
+In your Supabase project dashboard, navigate to the **SQL Editor** and execute the migration files located in [`supabase/migrations/`](supabase/migrations) in sequential order:
+
+1. [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql): Core tables (`media`, `profiles`, `library_entries`), indexes, trigger functions, and RLS policies.
+2. [`supabase/migrations/0002_username.sql`](supabase/migrations/0002_username.sql): Unique username constraint and profile creation trigger logic.
+3. [`supabase/migrations/0003_external_media.sql`](supabase/migrations/0003_external_media.sql): External provider tracking columns (`source`, `external_id`, `fetched_at`) and unique indexing for catalogue upserts.
+4. [`supabase/migrations/0004_release_status_upcoming.sql`](supabase/migrations/0004_release_status_upcoming.sql): Extends the media `release_status` check constraint to support upcoming releases.
+5. [`supabase/migrations/0005_openlibrary_source.sql`](supabase/migrations/0005_openlibrary_source.sql): Adds `pages` to the progress unit constraint and registers `openlibrary` as a valid provider source.
+6. [`supabase/migrations/0006_media_rating_precision.sql`](supabase/migrations/0006_media_rating_precision.sql): Updates `media.rating` precision to `numeric(4,2)` for unrounded scores.
+
+For additional database details, refer to the [Supabase Setup Guide](supabase/README.md).
+
+Next, navigate to **Authentication -> URL Configuration** in the Supabase dashboard. Set the **Site URL** to `http://localhost:3000` (or your production URL) and add `http://localhost:3000/**` to the **Redirect URLs**.
+
+### Development & Build Scripts
+
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Run the production build |
-| `npm run lint` | Run ESLint |
+| `npm run dev` | Starts the local development server at `http://localhost:3000` |
+| `npm run lint` | Runs ESLint to verify code quality and style compliance |
+| `npm run build` | Generates an optimized production build |
+| `npm run start` | Runs the production build locally |
 
-## Deployment
+## Project Structure
 
-Deploy on [Vercel](https://vercel.com/) and add the same environment variables, with `NEXT_PUBLIC_SITE_URL` set to your production URL. Redeploy after changing any variable. Then add the production URL to Supabase under **Authentication → URL Configuration** (Site URL, plus `https://your-domain/**` in the Redirect URLs).
+```text
+storilist/
+├── public/                 # Static assets, SVG icons, TMDB logo, and fallback posters
+├── src/
+│   ├── app/                # Next.js App Router routes, pages, layouts, and server actions
+│   │   ├── actions/        # Server actions for auth and library operations (Zod-validated)
+│   │   ├── discover/       # Discover page (streaming server component with search filters)
+│   │   ├── library/        # Personal library dashboard with filter and sorting controls
+│   │   ├── title/          # Dynamic media title pages ([id]) with metadata and related titles
+│   │   ├── about/          # Data provider credits and attribution page
+│   │   └── privacy/        # Privacy policy and contact information page
+│   ├── components/         # React components organized by route and domain
+│   │   ├── auth/           # Login, sign-up, and password recovery forms
+│   │   ├── discover/       # Filter bar, search input, catalogue grid, and card components
+│   │   ├── home/           # Landing page hero, featured carousel, and preview sections
+│   │   ├── library/        # Library grid, entry cards, log update modal, and status filters
+│   │   └── title/          # Title hero, metadata sidebar, tracking controls, and related list
+│   ├── context/            # React context providers (LibraryContext with optimistic updates)
+│   ├── hooks/              # Custom React hooks (debouncing, theme controls)
+│   ├── lib/
+│   │   ├── db/             # Server-side Supabase database queries and mutations
+│   │   ├── providers/      # External API clients (TMDB, MyAnimeList, Open Library, HTTP retry)
+│   │   ├── supabase/       # Supabase client factories (browser, server, admin, proxy)
+│   │   └── validation/     # Zod validation schemas for forms and server actions
+│   └── types/              # TypeScript definitions for media, library entries, and auth
+├── supabase/
+│   ├── migrations/         # Numbered SQL schema migrations and Row-Level Security rules
+│   └── README.md           # Database setup and migration instructions
+└── .env.example            # Template for required and optional environment variables
+```
 
-## Roadmap
+## License & Non-Commercial Notice
 
-- [x] Authentication, usernames and password reset
-- [x] Database-backed library with Row-Level Security and server-side validation
-- [x] TMDB title pages and tracking (movies and series)
-- [x] Discover powered by live TMDB data (popular titles and search)
-- [x] MyAnimeList integration (anime, manga and manhwa)
-- [x] Open Library integration (novels)
-- [ ] Stats and activity timeline
+Personal portfolio project, all rights reserved.
 
-## Credits & Legal
-
-This product uses the TMDB API but is not endorsed or certified by TMDB. Anime and manga information is provided via the MyAnimeList API. StoriList is an unofficial, non-commercial personal project with no advertisements or monetization, and is not affiliated with or endorsed by MyAnimeList. Novel data is provided by Open Library and the Internet Archive. Attribution for each source is on the app's [About](https://storilist.vercel.app/about) page. For data handling practices, see the [Privacy Policy](https://storilist.vercel.app/privacy).
+StoriList is strictly non-commercial. The application contains zero advertisements, engages in no monetization or data brokerage, and accesses third-party APIs strictly in accordance with their respective non-commercial developer terms.
